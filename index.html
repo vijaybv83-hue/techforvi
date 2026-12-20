@@ -49,8 +49,56 @@ li{margin:.35rem 0}
 <h2>About</h2>
 <p>These apps are made for people who use a screen reader, and they are made to be understood by ear rather than by eye. Nothing is sent anywhere, and nothing needs an account.</p>
 
+<h2>Updates</h2>
+<p>The newest releases, newest first. This list fills itself from our releases, so it is always current.</p>
+<ul id="updates-list">
+<li><a href="https://github.com/vijaybv83-hue/Garuda/releases/latest">Garuda, the newest version</a></li>
+<li><a href="https://github.com/vijaybv83-hue/sadhana-android/releases/latest">Sadhana, the newest version</a></li>
+</ul>
+<noscript><p class="small">The newest versions are always on each app's download link above.</p></noscript>
+
 <h2>Follow along</h2>
 <p>Every release is announced on our channel: <a href="https://t.me/tecfor_vi">t.me/tecfor_vi</a></p>
 </main>
+
+<script>
+(function(){
+  var repos=["Garuda","sadhana-android"];
+  var names={"Garuda":"Garuda","sadhana-android":"Sadhana"};
+  var list=document.getElementById("updates-list");
+  if(!list||!window.fetch){return;}
+  var all=[];
+  var pending=repos.length;
+  repos.forEach(function(repo){
+    fetch("https://api.github.com/repos/vijaybv83-hue/"+repo+"/releases?per_page=4")
+      .then(function(r){return r.json();})
+      .then(function(rel){
+        if(Array.isArray(rel)){
+          rel.forEach(function(x){
+            if(x&&x.tag_name&&!x.draft){
+              all.push({app:names[repo],name:x.name||x.tag_name,url:x.html_url,date:x.published_at||""});
+            }
+          });
+        }
+      })
+      .catch(function(){})
+      .then(function(){pending--; if(pending===0){render();}});
+  });
+  function render(){
+    if(!all.length){return;}
+    all.sort(function(a,b){return (b.date||"").localeCompare(a.date||"");});
+    var html="";
+    all.slice(0,8).forEach(function(x){
+      var d="";
+      if(x.date){
+        var dt=new Date(x.date);
+        d=dt.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+      }
+      html+='<li><a href="'+x.url+'">'+x.name+"</a>"+(d?" &middot; "+d:"")+"</li>";
+    });
+    list.innerHTML=html;
+  }
+})();
+</script>
 </body>
 </html>
